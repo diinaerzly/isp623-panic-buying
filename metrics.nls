@@ -16,13 +16,13 @@ to update-metrics
   set empty-pct-sum empty-pct-sum + pct-empty-shelves
 end
 
-; ---------- reporters ----------
+; ---------- reporters (use the cached shelves agentset for speed) ----------
 to-report total-stock
-  report sum [ stock ] of patches with [ shelf? ]
+  report sum [ stock ] of shelves
 end
 
 to-report pct-empty-shelves      ; shortage right now
-  report 100 * (count patches with [ shelf? and stock = 0 ]) / (count patches with [ shelf? ])
+  report 100 * (count shelves with [ stock = 0 ]) / (count shelves)
 end
 
 to-report avg-empty-pct          ; shortage averaged over the whole run (main outcome)
