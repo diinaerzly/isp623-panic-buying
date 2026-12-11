@@ -3,10 +3,14 @@
 ; GOVERNANCE: the interventions we test against the baseline
 ;   1. Purchase limit       (switch purchase-limit?, slider limit-per-customer)
 ;   2. Restock announcement (switch announce?)
+;   3. Staff reassurance    (slider num-staff; 0 = no staff)
 ; =====================================================================
 
-; ---------- constant (easy to change during the live defense) ----------
-to-report calming-factor report 0.7 end   ; fear is multiplied by this after an announcement
+; ---------- constants (easy to change during the live defense) ----------
+to-report calming-factor report 0.7  end  ; fear is multiplied by this after an announcement
+to-report staff-vision   report 5    end  ; how far staff can see worried shoppers
+to-report calming-radius report 2    end  ; staff calm shoppers within this distance
+to-report staff-calming  report 0.03 end  ; fear removed per tick by a nearby staff member
 
 ; Policy 1: how many items one shopper may buy per trip
 to-report allowed-quantity
@@ -19,5 +23,36 @@ end
 to apply-policy
   if announce? and restocked-this-tick? [
     ask shoppers [ set fear fear * calming-factor ]
+  ]
+end
+
+; ---------- Policy 3: staff (Breed 2) ----------
+to setup-staff
+  create-staff num-staff [
+    setxy random-xcor random-ycor
+    set shape "person service"
+    set color violet
+    set size 1.5
+  ]
+end
+
+; staff SENSE the most worried shopper nearby, walk to them (ACT)
+; and calm every shopper within calming-radius
+to reassure-shoppers   ; staff procedure
+  let worried shoppers in-radius staff-vision with [ fear > 0.2 ]
+  ifelse any? worried [
+    let most-worried max-one-of worried [ fear ]
+    ifelse distance most-worried <= 1
+      [ move-to most-worried ]
+      [ face most-worried
+        fd 1 ]
+  ] [
+    ; nobody worried in sight: patrol the store
+    rt random 40
+    lt random 40
+    fd 1
+  ]
+  ask shoppers in-radius calming-radius [
+    set fear max (list 0 (fear - staff-calming))
   ]
 end
