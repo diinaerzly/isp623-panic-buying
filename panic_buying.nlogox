@@ -6,7 +6,6 @@
 ; ISP623 Autonomous Agents - Group Project
 ;
 ; MAIN CODE TAB - Owner: Dina (Member 1)
-; Only Dina edits this file. Other members edit ONLY their own .nls file.
 ; =====================================================================
 
 __includes [ "shoppers.nls" "gossip.nls" "policy.nls" "metrics.nls" ]
