@@ -1,12 +1,39 @@
 ; =====================================================================
-; gossip.nls - Owner: Member 2
-; Local sensing loop: fear rises when a shopper sees empty shelves
-; or panicking shoppers within gossip-radius
+; gossip.nls - Owner: Alia
+; SENSE + THINK: each shopper looks around and updates its fear.
+; Fear rises when the shopper sees empty shelves or more-scared neighbours
+; (gossip), and slowly fades back to calm (decay).
 ; =====================================================================
 
+; ---------- constants  --------------
+to-report empty-shelf-weight report 0.05  end  ; fear added by seeing empty shelves
+to-report fear-decay         report 0.015 end  ; fear lost every tick
+to-report rumour-tick        report 20    end  ; tick when the shortage rumour starts
+
+; the trigger: at rumour-tick, some shoppers hear a shortage rumour
+to start-rumour
+  ask n-of (round (count shoppers * rumour-reach / 100)) shoppers [
+    set fear 0.9
+  ]
+end
+
 to update-fear
-  ; TODO:
-  ; 1. count empty shelves nearby (patches in-radius gossip-radius)
-  ; 2. look at the fear of nearby shoppers (gossip)
-  ; 3. raise or lower this shopper's fear (keep it between 0 and 1)
+  ; SENSE 1: what share of the shelves near me are empty?
+  let nearby-shelves patches in-radius gossip-radius with [ shelf? ]
+  let empty-ratio 0
+  if any? nearby-shelves [
+    set empty-ratio (count nearby-shelves with [ stock = 0 ]) / (count nearby-shelves)
+  ]
+
+  ; SENSE 2: are the shoppers near me more scared than me? (gossip)
+  let nearby-shoppers other shoppers in-radius gossip-radius
+  let gossip 0
+  if any? nearby-shoppers [
+    set gossip max (list 0 ((mean [ fear ] of nearby-shoppers) - fear))
+  ]
+
+  ; THINK: update fear (stronger reaction for sensitive shopper types)
+  let change sensitivity * ((empty-shelf-weight * empty-ratio) + (contagion-rate * gossip))
+  set fear fear + change - fear-decay + random-normal 0 0.01
+  set fear max (list 0 (min (list 1 fear)))    ; keep fear between 0 and 1
 end
