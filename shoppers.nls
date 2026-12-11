@@ -1,8 +1,14 @@
 ; =====================================================================
-; shoppers.nls - Owner: Member 1
-; Store layout, shopper creation, movement, buying and restocking
+; shoppers.nls - Owner: Dina (Member 1)
+; Store layout, shopper creation, movement, buying and restocking (ACT)
 ; =====================================================================
 
+; ---------- constants (easy to change during the live defense) ----------
+to-report vision          report 5  end   ; how far a shopper can see shelves
+to-report patience        report 10 end   ; ticks before an empty-handed shopper gives up
+to-report max-extra-items report 4  end   ; extra items a fully panicked shopper buys
+
+; ---------- setup ----------
 to setup-store
   ask patches [
     set shelf? false
@@ -19,33 +25,106 @@ end
 
 to setup-shoppers
   create-shoppers num-shoppers [
-    setxy random-xcor random-ycor
     set shape "person"
-    set color blue
-    set shopper-type "calm"   ; TODO: mix of "calm", "panic-prone", "hoarder"
+    set size 1.2
+    let r random-float 100
+    ifelse r < pct-hoarders [
+      set shopper-type "hoarder"
+      set sensitivity 1.0
+      set base-want 3
+    ] [
+      ifelse r < pct-hoarders + pct-panic-prone [
+        set shopper-type "panic-prone"
+        set sensitivity 1.5
+        set base-want 1
+      ] [
+        set shopper-type "calm"
+        set sensitivity 0.5
+        set base-want 1
+      ]
+    ]
     set fear 0
-    set basket 0
+    start-new-trip
+    recolor-shopper
   ]
 end
 
-to move-shopper
-  ; TODO: walk towards shelves instead of random walk
-  right random 40
-  left random 40
-  forward 1
+; ---------- one shopping step (called every tick by each shopper) ----------
+to shop
+  choose-target
+  move-to-target
+  set trip-time trip-time + 1
+  ifelse shelf? and stock > 0 [
+    buy-items
+  ] [
+    if trip-time >= patience [
+      set unserved-trips unserved-trips + 1
+      end-trip
+    ]
+  ]
+  recolor-shopper
 end
 
+; pick a random shelf with stock that the shopper can see
+to choose-target
+  if target = nobody or [ stock ] of target = 0 [
+    set target one-of patches in-radius vision with [ shelf? and stock > 0 ]
+  ]
+end
+
+to move-to-target
+  ifelse target != nobody [
+    ifelse distance target <= 1
+      [ move-to target ]
+      [ face target
+        fd 1 ]
+  ] [
+    ; no shelf with stock in sight: wander
+    rt random 40
+    lt random 40
+    fd 1
+  ]
+end
+
+; decide how much to buy: more fear = more items
 to buy-items
-  ; TODO: wanted quantity should depend on fear and shopper-type
-  if shelf? and stock > 0 [
-    let wanted 1
-    let qty min (list wanted allowed-quantity stock)
-    ask patch-here [ set stock stock - qty ]
-    set basket basket + qty
-    set total-sold total-sold + qty
-  ]
+  let wanted base-want + round (fear * max-extra-items)
+  let max-allowed allowed-quantity              ; policy.nls (Farisya)
+  if wanted > max-allowed [ set rationed-trips rationed-trips + 1 ]
+  let qty min (list wanted max-allowed stock)
+  set stock stock - qty
+  set total-sold total-sold + qty
+  if stock = 0 [ set pcolor red ]               ; empty shelf turns red
+  end-trip
 end
 
+to end-trip
+  set total-trips total-trips + 1
+  start-new-trip
+end
+
+; the shopper leaves and comes back as a new trip somewhere in the store
+to start-new-trip
+  setxy random-xcor random-ycor
+  set target nobody
+  set trip-time 0
+end
+
+to recolor-shopper
+  ifelse fear > 0.5
+    [ set color red ]
+    [ ifelse fear > 0.2
+      [ set color orange ]
+      [ set color blue ] ]
+end
+
+; ---------- supplier delivery ----------
 to restock-shelves
-  ; TODO: refill shelves every N ticks (supplier delivery)
+  if ticks > 0 and ticks mod restock-interval = 0 [
+    ask patches with [ shelf? ] [
+      set stock initial-stock
+      set pcolor green
+    ]
+    set restocked-this-tick? true
+  ]
 end

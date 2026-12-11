@@ -5,8 +5,8 @@
 ; Purchase-Limit Governance in a Supermarket Using NetLogo
 ; ISP623 Autonomous Agents - Group Project
 ;
-; MAIN FILE - Owner: Member 1 (only Member 1 edits this file)
-; Other members write code ONLY in their own .nls file.
+; MAIN CODE TAB - Owner: Dina (Member 1)
+; Only Dina edits this file. Other members edit ONLY their own .nls file.
 ; =====================================================================
 
 __includes [ "shoppers.nls" "gossip.nls" "policy.nls" "metrics.nls" ]
@@ -14,43 +14,52 @@ __includes [ "shoppers.nls" "gossip.nls" "policy.nls" "metrics.nls" ]
 breed [ shoppers shopper ]
 
 globals [
-  total-sold        ; total items bought by all shoppers
-  stockout-ticks    ; number of ticks where at least one shelf was empty
+  total-sold             ; total items bought by all shoppers
+  total-trips            ; number of finished shopping trips
+  unserved-trips         ; trips where the shopper left with nothing
+  rationed-trips         ; trips where the shopper wanted more than the limit
+  empty-pct-sum          ; running sum of % empty shelves (for the average)
+  restocked-this-tick?   ; true on the tick when shelves were refilled
 ]
 
 patches-own [
-  shelf?            ; true if this patch is a shelf
-  stock             ; items left on this shelf
+  shelf?                 ; true if this patch is a shelf
+  stock                  ; items left on this shelf
 ]
 
 shoppers-own [
-  shopper-type      ; "calm", "panic-prone" or "hoarder"
-  fear              ; 0 to 1, how panicked the shopper is
-  basket            ; items bought so far
+  shopper-type           ; "calm", "panic-prone" or "hoarder"
+  sensitivity            ; how strongly this type reacts to fear signals
+  base-want              ; items wanted when not afraid
+  fear                   ; 0 = calm, 1 = full panic
+  target                 ; the shelf patch this shopper is walking to
+  trip-time              ; ticks spent on the current shopping trip
 ]
 
 to setup
   clear-all
-  setup-store       ; shoppers.nls  (Member 1)
-  setup-shoppers    ; shoppers.nls  (Member 1)
-  setup-metrics     ; metrics.nls   (Member 3)
+  setup-store            ; shoppers.nls  (Dina)
+  setup-shoppers         ; shoppers.nls  (Dina)
+  setup-metrics          ; metrics.nls   (Atin)
   reset-ticks
 end
 
 to go
   if ticks >= max-ticks [ stop ]
+  set restocked-this-tick? false
+  if ticks = rumour-tick [ start-rumour ]   ; gossip.nls (Alia)
   ask shoppers [
-    update-fear     ; gossip.nls    (Member 2)
-    move-shopper    ; shoppers.nls  (Member 1)
-    buy-items       ; shoppers.nls  (Member 1)
+    update-fear          ; gossip.nls    (Alia)    SENSE + THINK
+    shop                 ; shoppers.nls  (Dina)    ACT
   ]
-  restock-shelves   ; shoppers.nls  (Member 1)
-  apply-policy      ; policy.nls    (Member 4)
-  update-metrics    ; metrics.nls   (Member 3)
+  restock-shelves        ; shoppers.nls  (Dina)
+  apply-policy           ; policy.nls    (Farisya)
+  update-metrics         ; metrics.nls   (Atin)
   tick
-end]]></code>
+end
+]]></code>
   <widgets>
-    <view x="210" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="-16" height="438" showTickCounter="true" patchSize="13.0" fontSize="10" wrappingAllowedY="true" width="437" tickCounterLabel="ticks" maxPycor="16" updateMode="1" maxPxcor="16" minPxcor="-16"></view>
+    <view x="531" wrappingAllowedX="true" y="34" frameRate="30.0" minPycor="-16" height="438" showTickCounter="true" patchSize="13.0" fontSize="10" wrappingAllowedY="true" width="437" tickCounterLabel="ticks" maxPycor="16" updateMode="1" maxPxcor="16" minPxcor="-16"></view>
     <button x="10" y="10" height="33" disableUntilTicks="false" forever="false" kind="Observer" display="setup" width="85" sizeVersion="0">setup</button>
     <button x="105" y="10" height="33" disableUntilTicks="true" forever="true" kind="Observer" display="go" width="85" sizeVersion="0">go</button>
     <slider x="10" step="10" y="55" max="300" display="num-shoppers" height="33" min="10" direction="Horizontal" default="100.0" variable="num-shoppers" width="180" sizeVersion="0"></slider>
@@ -58,15 +67,41 @@ end]]></code>
     <slider x="10" step="1" y="135" max="10" display="gossip-radius" height="33" min="1" direction="Horizontal" default="3.0" variable="gossip-radius" width="180" sizeVersion="0"></slider>
     <slider x="10" step="1" y="175" max="10" display="limit-per-customer" height="33" min="1" direction="Horizontal" default="2.0" variable="limit-per-customer" width="180" sizeVersion="0"></slider>
     <slider x="10" step="100" y="215" max="2000" display="max-ticks" height="33" min="100" direction="Horizontal" default="500.0" variable="max-ticks" width="180" sizeVersion="0"></slider>
-    <switch x="10" y="255" height="33" on="false" variable="purchase-limit?" display="purchase-limit?" width="180" sizeVersion="0"></switch>
+    <switch x="10" y="255" height="33" on="true" variable="purchase-limit?" display="purchase-limit?" width="180" sizeVersion="0"></switch>
     <monitor x="10" precision="0" y="300" height="45" fontSize="11" display="Stock left" width="90" sizeVersion="0">total-stock</monitor>
     <monitor x="105" precision="0" y="300" height="45" fontSize="11" display="Items sold" width="85" sizeVersion="0">total-sold</monitor>
-    <plot x="660" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="items" y="10" xMin="0.0" height="200" legend="false" xMax="10.0" yMin="0.0" xAxis="ticks" display="Total Stock on Shelves" width="300" sizeVersion="0">
+    <slider x="4" step="5" y="406" max="50" width="193" display="pct-hoarders" height="50" min="0" direction="Horizontal" default="10.0" variable="pct-hoarders"></slider>
+    <slider x="3" step="0.05" y="460" max="1" width="195" display="contagion-rate" height="50" min="0" direction="Horizontal" default="0.7" variable="contagion-rate"></slider>
+    <slider x="6" step="5" y="351" max="100" width="190" display="pct-panic-prone" height="50" min="0" direction="Horizontal" default="30.0" variable="pct-panic-prone"></slider>
+    <slider x="202" step="5" y="353" max="50" width="200" display="rumour-reach" height="50" min="0" direction="Horizontal" default="20.0" variable="rumour-reach"></slider>
+    <slider x="203" step="5" y="408" max="100" width="197" display="restock-interval" height="50" min="5" direction="Horizontal" default="25.0" variable="restock-interval"></slider>
+    <switch x="204" y="465" height="40" on="true" variable="announce?" width="91" display="announce?"></switch>
+    <monitor x="244" precision="17" y="25" height="60" fontSize="11" width="100" display="Mean Fear">mean-fear</monitor>
+    <monitor x="351" precision="17" y="26" height="60" fontSize="11" width="100" display="Empty Shelves (%)">pct-empty-shelves</monitor>
+    <monitor x="241" precision="17" y="92" height="60" fontSize="11" width="207" display="Unserved Shoppers (%)">pct-unserved</monitor>
+    <monitor x="240" precision="17" y="159" height="60" fontSize="11" width="205" display="Rationed Shoppers (%)">pct-rationed</monitor>
+    <plot x="1021" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="items" y="13" xMin="0.0" height="177" legend="false" xMax="10.0" yMin="0.0" xAxis="ticks" display="Total Stock on Shelves" width="300" sizeVersion="0">
       <setup></setup>
       <update></update>
       <pen interval="1.0" mode="0" display="stock" color="-13345367" legend="true">
         <setup></setup>
         <update>plot total-stock</update>
+      </pen>
+    </plot>
+    <plot x="1020" autoPlotX="true" yMax="1.0" autoPlotY="false" yAxis="Mean fear" y="194" xMin="0.0" height="175" legend="false" xMax="10.0" yMin="0.0" width="301" xAxis="Ticks" display="Mean Fear">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="default" color="-16777216" legend="true">
+        <setup></setup>
+        <update>plot mean-fear</update>
+      </pen>
+    </plot>
+    <plot x="1022" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="Empty shelves (%)" y="373" xMin="0.0" height="175" legend="false" xMax="10.0" yMin="0.0" width="297" xAxis="Ticks" display="% Empty Shelves">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="default" color="-16777216" legend="true">
+        <setup></setup>
+        <update>plot pct-empty-shelves</update>
       </pen>
     </plot>
   </widgets>
