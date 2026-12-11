@@ -13,34 +13,54 @@ to setup-store
   ask patches [
     set shelf? false
     set stock 0
-    set pcolor white
+    set pcolor gray + 4                       ; light grey floor
   ]
+  ; decorative zones (shoppers and staff can walk over them)
+  ask patches with [ pxcor <= -14 and abs pycor <= 3 ] [ set pcolor brown + 2 ]
+  ask patches with [ pxcor >= 14 and abs pycor <= 3 ]  [ set pcolor sky + 3 ]
+  ask patch -12 5 [ set plabel "STOCKROOM"  set plabel-color black ]
+  ask patch 16 5  [ set plabel "CHECKOUT"   set plabel-color black ]
+
   ; shelf rows: every 4th row, in the middle of the store
   ask patches with [ pycor mod 4 = 0 and abs pxcor < 12 ] [
     set shelf? true
     set stock initial-stock
-    set pcolor green
   ]
+  set shelves patches with [ shelf? ]         ; cache once, reuse everywhere (faster)
+  ask shelves [ recolor-shelf ]
+end
+
+; shelf colour: green = well stocked, yellow = running low, red = empty
+to recolor-shelf   ; patch procedure
+  ifelse stock = 0
+    [ set pcolor red ]
+    [ ifelse stock < initial-stock / 2
+      [ set pcolor yellow ]
+      [ set pcolor green ] ]
 end
 
 to setup-shoppers
   create-shoppers num-shoppers [
-    set shape "person"
-    set size 1.2
     let r random-float 100
     ifelse r < pct-hoarders [
       set shopper-type "hoarder"
       set sensitivity 1.0
       set base-want 3
+      set shape "person business"             ; hoarders look different
+      set size 1.5
     ] [
       ifelse r < pct-hoarders + pct-panic-prone [
         set shopper-type "panic-prone"
         set sensitivity 1.5
         set base-want 1
+        set shape "person"
+        set size 1.2
       ] [
         set shopper-type "calm"
         set sensitivity 0.5
         set base-want 1
+        set shape "person"
+        set size 1.2
       ]
     ]
     set fear 0
@@ -68,7 +88,7 @@ end
 ; pick a random shelf with stock that the shopper can see
 to choose-target
   if target = nobody or [ stock ] of target = 0 [
-    set target one-of patches in-radius vision with [ shelf? and stock > 0 ]
+    set target one-of shelves in-radius vision with [ stock > 0 ]
   ]
 end
 
@@ -94,7 +114,7 @@ to buy-items
   let qty min (list wanted max-allowed stock)
   set stock stock - qty
   set total-sold total-sold + qty
-  if stock = 0 [ set pcolor red ]               ; empty shelf turns red
+  ask patch-here [ recolor-shelf ]
   end-trip
 end
 
@@ -110,20 +130,17 @@ to start-new-trip
   set trip-time 0
 end
 
+; shopper colour fades from blue (calm) to red (panic)
 to recolor-shopper
-  ifelse fear > 0.5
-    [ set color red ]
-    [ ifelse fear > 0.2
-      [ set color orange ]
-      [ set color blue ] ]
+  set color rgb (40 + 215 * fear) 70 (255 - 215 * fear)
 end
 
 ; ---------- supplier delivery ----------
 to restock-shelves
   if ticks > 0 and ticks mod restock-interval = 0 [
-    ask patches with [ shelf? ] [
+    ask shelves [
       set stock initial-stock
-      set pcolor green
+      recolor-shelf
     ]
     set restocked-this-tick? true
   ]
