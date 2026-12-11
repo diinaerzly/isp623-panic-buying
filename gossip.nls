@@ -1,11 +1,11 @@
 ; =====================================================================
-; gossip.nls - Owner: Alia
+; gossip.nls - Owner: Alia (Member 2)
 ; SENSE + THINK: each shopper looks around and updates its fear.
 ; Fear rises when the shopper sees empty shelves or more-scared neighbours
 ; (gossip), and slowly fades back to calm (decay).
 ; =====================================================================
 
-; ---------- constants  --------------
+; ---------- constants -----------------
 to-report empty-shelf-weight report 0.05  end  ; fear added by seeing empty shelves
 to-report fear-decay         report 0.015 end  ; fear lost every tick
 to-report rumour-tick        report 20    end  ; tick when the shortage rumour starts
@@ -19,7 +19,7 @@ end
 
 to update-fear
   ; SENSE 1: what share of the shelves near me are empty?
-  let nearby-shelves patches in-radius gossip-radius with [ shelf? ]
+  let nearby-shelves shelves in-radius gossip-radius
   let empty-ratio 0
   if any? nearby-shelves [
     set empty-ratio (count nearby-shelves with [ stock = 0 ]) / (count nearby-shelves)
