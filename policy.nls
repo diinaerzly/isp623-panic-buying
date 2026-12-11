@@ -1,0 +1,14 @@
+; =====================================================================
+; policy.nls - Owner: Member 4
+; Governance: purchase limits and restock announcements
+; =====================================================================
+
+to apply-policy
+  ; TODO: restock announcement - when shelves are refilled,
+  ;       lower the fear of shoppers (calming message)
+end
+
+to-report allowed-quantity
+  ; TODO: when purchase-limit? is ON, report limit-per-customer
+  report 999
+end

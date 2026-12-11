@@ -1,0 +1,21 @@
+; =====================================================================
+; metrics.nls - Owner: Member 3
+; Reporters and outcome measures for plots and BehaviorSpace
+; =====================================================================
+
+to setup-metrics
+  set total-sold 0
+  set stockout-ticks 0
+end
+
+to update-metrics
+  ; TODO: add 1 to stockout-ticks when any shelf is empty
+end
+
+to-report total-stock
+  report sum [ stock ] of patches
+end
+
+; TODO: more reporters for BehaviorSpace, e.g.
+; to-report mean-fear
+; to-report empty-shelves

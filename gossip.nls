@@ -1,0 +1,12 @@
+; =====================================================================
+; gossip.nls - Owner: Member 2
+; Local sensing loop: fear rises when a shopper sees empty shelves
+; or panicking shoppers within gossip-radius
+; =====================================================================
+
+to update-fear
+  ; TODO:
+  ; 1. count empty shelves nearby (patches in-radius gossip-radius)
+  ; 2. look at the fear of nearby shoppers (gossip)
+  ; 3. raise or lower this shopper's fear (keep it between 0 and 1)
+end

@@ -1,0 +1,51 @@
+; =====================================================================
+; shoppers.nls - Owner: Member 1
+; Store layout, shopper creation, movement, buying and restocking
+; =====================================================================
+
+to setup-store
+  ask patches [
+    set shelf? false
+    set stock 0
+    set pcolor white
+  ]
+  ; shelf rows: every 4th row, in the middle of the store
+  ask patches with [ pycor mod 4 = 0 and abs pxcor < 12 ] [
+    set shelf? true
+    set stock initial-stock
+    set pcolor green
+  ]
+end
+
+to setup-shoppers
+  create-shoppers num-shoppers [
+    setxy random-xcor random-ycor
+    set shape "person"
+    set color blue
+    set shopper-type "calm"   ; TODO: mix of "calm", "panic-prone", "hoarder"
+    set fear 0
+    set basket 0
+  ]
+end
+
+to move-shopper
+  ; TODO: walk towards shelves instead of random walk
+  right random 40
+  left random 40
+  forward 1
+end
+
+to buy-items
+  ; TODO: wanted quantity should depend on fear and shopper-type
+  if shelf? and stock > 0 [
+    let wanted 1
+    let qty min (list wanted allowed-quantity stock)
+    ask patch-here [ set stock stock - qty ]
+    set basket basket + qty
+    set total-sold total-sold + qty
+  ]
+end
+
+to restock-shelves
+  ; TODO: refill shelves every N ticks (supplier delivery)
+end
