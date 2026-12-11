@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<experiments>
+  <experiment name="Experiment C - Full Run" repetitions="50" sequentialRunOrder="true" version="NetLogo 7.0.4" runMetricsEveryStep="true" timeLimit="300">
+    <setup>setup</setup>
+    <go>go</go>
+    <metrics>
+      <metric>mean-fear</metric>
+      <metric>pct-empty-shelves</metric>
+      <metric>total-stock</metric>
+    </metrics>
+    <constants>
+      <enumeratedValueSet variable="contagion-rate">
+        <value value="0.5"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="purchase-limit?">
+        <value value="true"></value>
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="announce?">
+        <value value="true"></value>
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-staff">
+        <value value="4"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="max-ticks">
+        <value value="300"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-shoppers">
+        <value value="100"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="initial-stock">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="gossip-radius">
+        <value value="3"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-panic-prone">
+        <value value="30"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-hoarders">
+        <value value="10"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="rumour-reach">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="restock-interval">
+        <value value="25"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="limit-per-customer">
+        <value value="2"></value>
+      </enumeratedValueSet>
+    </constants>
+  </experiment>
+  <experiment name="Experiment A - Tipping Point" repetitions="50" sequentialRunOrder="true" version="NetLogo 7.0.4" runMetricsEveryStep="false" timeLimit="300">
+    <setup>setup</setup>
+    <go>go</go>
+    <metrics>
+      <metric>avg-empty-pct</metric>
+      <metric>mean-fear</metric>
+      <metric>pct-panicking</metric>
+      <metric>pct-unserved</metric>
+      <metric>pct-rationed</metric>
+      <metric>total-sold</metric>
+    </metrics>
+    <constants>
+      <steppedValueSet variable="contagion-rate" first="0" step="0.1" last="1"></steppedValueSet>
+      <enumeratedValueSet variable="purchase-limit?">
+        <value value="true"></value>
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="announce?">
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-staff">
+        <value value="4"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="max-ticks">
+        <value value="300"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-shoppers">
+        <value value="100"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="initial-stock">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="gossip-radius">
+        <value value="3"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-panic-prone">
+        <value value="30"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-hoarders">
+        <value value="10"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="rumour-reach">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="restock-interval">
+        <value value="25"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="limit-per-customer">
+        <value value="2"></value>
+      </enumeratedValueSet>
+    </constants>
+  </experiment>
+  <experiment name="Experiment B - Control Variables" repetitions="50" sequentialRunOrder="true" version="NetLogo 7.0.4" runMetricsEveryStep="false" timeLimit="300">
+    <setup>setup</setup>
+    <go>go</go>
+    <metrics>
+      <metric>avg-empty-pct</metric>
+      <metric>mean-fear</metric>
+      <metric>pct-panicking</metric>
+      <metric>pct-unserved</metric>
+      <metric>pct-rationed</metric>
+      <metric>total-sold</metric>
+    </metrics>
+    <constants>
+      <enumeratedValueSet variable="contagion-rate">
+        <value value="0.3"></value>
+        <value value="0.5"></value>
+        <value value="0.7"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="purchase-limit?">
+        <value value="true"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="announce?">
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-staff">
+        <value value="4"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="max-ticks">
+        <value value="300"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-shoppers">
+        <value value="100"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="initial-stock">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="gossip-radius">
+        <value value="3"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-panic-prone">
+        <value value="30"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-hoarders">
+        <value value="10"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="rumour-reach">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="restock-interval">
+        <value value="25"></value>
+      </enumeratedValueSet>
+      <steppedValueSet variable="limit-per-customer" first="1" step="1" last="5"></steppedValueSet>
+    </constants>
+  </experiment>
+  <experiment name="Experiment D - Staff Reassurance" repetitions="50" sequentialRunOrder="true" version="NetLogo 7.0.4" runMetricsEveryStep="false" timeLimit="300">
+    <setup>setup</setup>
+    <go>go</go>
+    <metrics>
+      <metric>avg-empty-pct</metric>
+      <metric>mean-fear</metric>
+      <metric>pct-panicking</metric>
+      <metric>pct-unserved</metric>
+      <metric>pct-rationed</metric>
+      <metric>total-sold</metric>
+    </metrics>
+    <constants>
+      <enumeratedValueSet variable="contagion-rate">
+        <value value="0.5"></value>
+        <value value="0.7"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="purchase-limit?">
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="announce?">
+        <value value="false"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-staff">
+        <value value="0"></value>
+        <value value="2"></value>
+        <value value="4"></value>
+        <value value="8"></value>
+        <value value="12"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="max-ticks">
+        <value value="300"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="num-shoppers">
+        <value value="100"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="initial-stock">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="gossip-radius">
+        <value value="3"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-panic-prone">
+        <value value="30"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="pct-hoarders">
+        <value value="10"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="rumour-reach">
+        <value value="20"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="restock-interval">
+        <value value="25"></value>
+      </enumeratedValueSet>
+      <enumeratedValueSet variable="limit-per-customer">
+        <value value="2"></value>
+      </enumeratedValueSet>
+    </constants>
+  </experiment>
+</experiments>
