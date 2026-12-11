@@ -1,14 +1,23 @@
 ; =====================================================================
-; policy.nls - Owner: Member 4
-; Governance: purchase limits and restock announcements
+; policy.nls - Owner: Farisya (Member 4)
+; GOVERNANCE: the interventions we test against the baseline
+;   1. Purchase limit       (switch purchase-limit?, slider limit-per-customer)
+;   2. Restock announcement (switch announce?)
 ; =====================================================================
 
-to apply-policy
-  ; TODO: restock announcement - when shelves are refilled,
-  ;       lower the fear of shoppers (calming message)
+; ---------- constant (easy to change during the live defense) ----------
+to-report calming-factor report 0.7 end   ; fear is multiplied by this after an announcement
+
+; Policy 1: how many items one shopper may buy per trip
+to-report allowed-quantity
+  ifelse purchase-limit?
+    [ report limit-per-customer ]
+    [ report 999 ]                ; 999 = effectively no limit
 end
 
-to-report allowed-quantity
-  ; TODO: when purchase-limit? is ON, report limit-per-customer
-  report 999
+; Policy 2: when shelves are refilled, the store announces it and shoppers calm down
+to apply-policy
+  if announce? and restocked-this-tick? [
+    ask shoppers [ set fear fear * calming-factor ]
+  ]
 end

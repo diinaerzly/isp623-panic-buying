@@ -1,21 +1,56 @@
 ; =====================================================================
-; metrics.nls - Owner: Member 3
-; Reporters and outcome measures for plots and BehaviorSpace
+; metrics.nls - Owner: Atin (Member 3)
+; Outcome measures for monitors, plots and BehaviorSpace
 ; =====================================================================
 
 to setup-metrics
   set total-sold 0
-  set stockout-ticks 0
+  set total-trips 0
+  set unserved-trips 0
+  set rationed-trips 0
+  set empty-pct-sum 0
+  set restocked-this-tick? false
 end
 
 to update-metrics
-  ; TODO: add 1 to stockout-ticks when any shelf is empty
+  set empty-pct-sum empty-pct-sum + pct-empty-shelves
 end
 
+; ---------- reporters ----------
 to-report total-stock
-  report sum [ stock ] of patches
+  report sum [ stock ] of patches with [ shelf? ]
 end
 
-; TODO: more reporters for BehaviorSpace, e.g.
-; to-report mean-fear
-; to-report empty-shelves
+to-report pct-empty-shelves      ; shortage right now
+  report 100 * (count patches with [ shelf? and stock = 0 ]) / (count patches with [ shelf? ])
+end
+
+to-report avg-empty-pct          ; shortage averaged over the whole run (main outcome)
+  ifelse ticks > 0
+    [ report empty-pct-sum / ticks ]
+    [ report 0 ]
+end
+
+to-report mean-fear
+  ifelse any? shoppers
+    [ report mean [ fear ] of shoppers ]
+    [ report 0 ]
+end
+
+to-report pct-panicking          ; share of shoppers with fear above 0.5
+  ifelse any? shoppers
+    [ report 100 * (count shoppers with [ fear > 0.5 ]) / (count shoppers) ]
+    [ report 0 ]
+end
+
+to-report pct-unserved           ; trips that ended with nothing bought
+  ifelse total-trips > 0
+    [ report 100 * unserved-trips / total-trips ]
+    [ report 0 ]
+end
+
+to-report pct-rationed           ; trips where the purchase limit stopped the shopper
+  ifelse total-trips > 0
+    [ report 100 * rationed-trips / total-trips ]
+    [ report 0 ]
+end
