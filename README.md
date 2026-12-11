@@ -4,9 +4,9 @@ ISP623 Autonomous Agents - Group Project (KCDCS2596D)
 
 ## How to run
 
-1. Install NetLogo 6.4 (https://ccl.northwestern.edu/netlogo/).
+1. Install NetLogo 7.0.4 (https://ccl.northwestern.edu/netlogo/).
 2. Keep all files in the same folder.
-3. Open `panic_buying.nlogo`.
+3. Open `panic_buying.nlogox`.
 4. Click **setup**, then **go**.
 5. Turn on `purchase-limit?` to test the policy.
 
@@ -14,7 +14,7 @@ ISP623 Autonomous Agents - Group Project (KCDCS2596D)
 
 | File | Owner | Contents |
 |---|---|---|
-| `panic_buying.nlogo` | Member 1 | Main file, globals, interface, setup/go |
+| `panic_buying.nlogox` | Member 1 | Main file, globals, interface, setup/go |
 | `shoppers.nls` | Member 1 | Store layout, shoppers, movement, buying, restocking |
 | `gossip.nls` | Member 2 | Fear and gossip sensing loop |
 | `metrics.nls` | Member 3 | Reporters, plots, BehaviorSpace outputs |
