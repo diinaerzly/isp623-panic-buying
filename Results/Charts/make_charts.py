@@ -44,11 +44,10 @@ for lim, col, lab, mk in [(False, ORANGE, "No purchase limit", "o"), (True, BLUE
     ax.annotate(lab, (m.index[-1], m.values[-1]), xytext=(8, 0), textcoords="offset points",
                 va="center", fontsize=10, color=TXT)
 ax.axvspan(0.4, 0.6, color="#f2f2f2", zorder=0)
-ax.text(0.5, ax.get_ylim()[1] * 0.97, "tipping zone", ha="center", va="top", fontsize=9, color=TXT2)
+ax.text(0.5, ax.get_ylim()[1] * 0.97, "possible tipping region", ha="center", va="top", fontsize=9, color=TXT2)
 ax.set_xlim(-0.03, 1.32); ax.set_xticks(np.arange(0, 1.01, 0.1))
 ax.set_xlabel("Contagion rate"); ax.set_ylabel("Average % of shelves empty over run")
-ax.legend(loc="upper left")
-finish(fig, ax, "Figure A. Shortage vs contagion rate: the tipping point",
+finish(fig, ax, "Mean percentage of empty shelves by contagion rate",
        "Experiment A · mean of 50 runs per point · error bars = 95% CI (mean ± 1.96·SD/√50) · announce off, 4 staff",
        "figA_tipping_point.png")
 
@@ -62,17 +61,17 @@ im = ax.imshow(pv.values, cmap=cmap, aspect="auto", origin="lower", vmin=0)
 for i, lim in enumerate(pv.index):
     for j, c in enumerate(pv.columns):
         v = pv.loc[lim, c]; dark = v > pv.values.max() * 0.45
-        ax.text(j, i, f"{v:.1f}%\n{int(cs.loc[lim, c])}/50 panic", ha="center", va="center",
+        ax.text(j, i, f"{v:.2f}%\n{int(cs.loc[lim, c])}/50 cascade", ha="center", va="center",
                 fontsize=10, color="white" if dark else TXT)
 ax.set_xticks(range(len(pv.columns)), [f"{c:g}" for c in pv.columns])
 ax.set_yticks(range(len(pv.index)), [str(int(i)) for i in pv.index])
-ax.set_xlabel("Contagion rate"); ax.set_ylabel("Purchase limit (items per customer)")
+ax.set_xlabel("Contagion rate"); ax.set_ylabel("Purchase limit (items per trip)")
 for s in ax.spines.values(): s.set_visible(False)
 ax.set_xticks(np.arange(-.5, len(pv.columns)), minor=True); ax.set_yticks(np.arange(-.5, len(pv.index)), minor=True)
 ax.grid(which="minor", color="white", linewidth=2); ax.tick_params(which="minor", length=0)
 cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.03); cb.set_label("Average % shelves empty", color=TXT2); cb.outline.set_visible(False)
-finish(fig, ax, "Figure B. Shortage by purchase-limit size and contagion",
-       "Experiment B · mean avg-empty-pct of 50 runs per cell\nX/50 panic = runs ending with mean fear > 0.5",
+finish(fig, ax, "Shortage by purchase-limit size and contagion",
+       "Experiment B · mean avg-empty-pct of 50 runs per cell\nX/50 cascade = cascade runs (mean fear > 0.5 at the final tick)",
        "figB_limit_heatmap.png")
 
 # ---- C: time series ----
@@ -91,7 +90,7 @@ ax.axvline(20, color="#999999", lw=1, ls=":"); ax.text(22, ax.get_ylim()[1]*0.95
 ax.set_xlim(0, 300); ax.set_ylim(bottom=0)
 ax.set_xlabel("Tick"); ax.set_ylabel("Mean fear of shoppers (0 = calm, 1 = panic)")
 ax.legend(loc="upper right")
-finish(fig, ax, "Figure C. Mean fear over time under each policy scenario",
+finish(fig, ax, "Mean fear over time under each policy scenario",
        "Experiment C · contagion 0.5 · line = mean of 50 runs · shaded band = 95% CI",
        "figC_fear_timeseries.png")
 
@@ -108,7 +107,7 @@ for cr, col, mk in [(0.5, BLUE, "s"), (0.7, ORANGE, "o")]:
 ax.set_xticks([0, 2, 4, 8, 12]); ax.set_xlim(-0.5, 14.5); ax.set_ylim(bottom=0)
 ax.set_xlabel("Number of staff"); ax.set_ylabel("Average % of shelves empty over run")
 ax.legend(loc="upper right")
-finish(fig, ax, "Figure D. Average percentage of empty shelves by staff count",
+finish(fig, ax, "Average percentage of empty shelves by staff count",
        "Experiment D · no purchase limit, no announcement · mean of 50 runs · error bars = 95% CI",
        "figD_staff.png")
 print("ok")
